@@ -14,7 +14,6 @@ namespace Foam
 class objectRegistry;
 class dictionary;
 class polyMesh;
-class mapPolyMesh;
 
 
 namespace functionObjects
