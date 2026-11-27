@@ -242,6 +242,12 @@ OpenFOAM-14 的函数对象在 `startTime` 会执行一次 `execute()/write()`
 （`executeAtStart`），所以 `acousticData` 会多出一行为 0 的记录；v2412 从
 第一个时间步之后才开始记录。后续数据不受影响。
 
+这同时暴露了一个旧实现的隐患：`writeFft true` 时第一行 `tau = 0` 会让
+`FoamFftwDriver` 里的 `k/Tau` 除零（v2412 首步之后才有输出，所以不会触发）。
+本次在 `SoundObserver::fft`（`tau <= SMALL` 或 `fftFreq <= 0` 跳过）和
+`FoamFftwDriver`（`Tau_ <= SMALL` 返回空谱）中加了保护，打开 `writeFft`
+也能正常运行。
+
 ### 5.3 `patches ();` 的警告
 
 v14 的 `forcesBase::read` 用 `polyBoundaryMesh::patchSet(dict)` 读

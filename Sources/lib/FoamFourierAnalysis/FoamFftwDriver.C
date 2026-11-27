@@ -76,15 +76,16 @@ Foam::autoPtr<Foam::List<Foam::complex> > Foam::FoamFftwDriver::simpleComplexFor
 
 Foam::autoPtr<Foam::Pair<Foam::List<Foam::scalar> > > Foam::FoamFftwDriver::simpleScalarForwardTransform() const
 {
-    if (in_.size() <= 0)
+    if (in_.size() <= 0 || mag(Tau_) <= SMALL)
     {
-        Info << "Input array not allocated!" << endl;
+        // Empty input, or no sampling interval to convert the bin index into
+        // a frequency: return an empty spectrum.
         return autoPtr<Pair<List<scalar> > >
         (
-            nullptr
+            new Pair<List<scalar> >()
         );
     }
-    
+
     label N = in_.size();
 
     fftw_complex* in = static_cast<fftw_complex*>(fftw_malloc (N*sizeof(fftw_complex)));

@@ -122,7 +122,16 @@ Foam::autoPtr<Foam::List<Foam::List<Foam::scalar> > > Foam::SoundObserver::fft(s
         fft_res[i].resize(0);
     }
     
-    if ( (p_.size() > 0) && (p_.size() % fftFreq_ == 0) )
+    // tau == 0 has no frequency resolution and would divide by zero in the
+    // FFT driver.  OpenFOAM-14 executes function objects at the start time,
+    // so the first (tau = 0) write must simply produce no spectrum.
+    if
+    (
+        (tau > SMALL)
+     && (fftFreq_ > 0)
+     && (p_.size() > 0)
+     && (p_.size() % fftFreq_ == 0)
+    )
     {
         FoamFftwDriver fftw (p_, tau);
         
