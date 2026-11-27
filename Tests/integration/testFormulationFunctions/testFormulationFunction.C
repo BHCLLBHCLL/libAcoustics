@@ -46,7 +46,7 @@ TEST_CASE("Checks expired functionality in the libAcoustics", "[testFormulationF
     observersDict.add("TestPoint1",positionDict, true);
     fwhControlDict.add("observers", observersDict, true);
     surfaces.resize(1);
-    surfaces[0] = "testSurface{type sampledTriSurfaceMesh; surface line1.stl; source cells;}";
+    surfaces[0] = "testSurface{type triSurfaceMesh; surface line1.stl; source cells;}";
     fwhControlDict.add("surfaces",surfaces, true);
     fwhControlDict.add("cleanFreq", 1);
 

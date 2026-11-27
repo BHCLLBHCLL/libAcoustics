@@ -60,7 +60,7 @@ TEST_CASE("Checks functionality in the libAcoustics", "[testDipoleSource]")
     fwhControlDict.add("observers", observersDict, true);
     fwhControlDict.set("c0", 343);
     surfaces.resize(1);
-    surfaces[0] = "testSurface{type sampledTriSurfaceMesh; surface sphere_r0.2.stl; source cells;}";
+    surfaces[0] = "testSurface{type triSurfaceMesh; surface sphere_r0.2.stl; source cells;}";
     fwhControlDict.add("surfaces",surfaces, true);
     fwhControlDict.add("cleanFreq", 1);
 

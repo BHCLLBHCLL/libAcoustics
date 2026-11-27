@@ -33,7 +33,7 @@ License
 template<class Type>
 Foam::tmp<Foam::Field<Type> > Foam::functionObjects::FfowcsWilliamsHawkings::sampleOrInterpolate
 (
-    const GeometricField<Type, fvPatchField, volMesh>& vField, 
+    const VolField<Type>& vField,
     const sampledSurface& surface
 ) const
 {
@@ -44,7 +44,7 @@ Foam::tmp<Foam::Field<Type> > Foam::functionObjects::FfowcsWilliamsHawkings::sam
 
     if (surface.interpolate())
     {
-        if (!bool(interpolatorPtr))
+        if (!interpolatorPtr.valid())
         {
             interpolatorPtr = interpolation<Type>::New
             (
@@ -56,15 +56,7 @@ Foam::tmp<Foam::Field<Type> > Foam::functionObjects::FfowcsWilliamsHawkings::sam
     }
     else
     {
-        if (!bool(interpolatorPtr))
-        {
-            interpolatorPtr = interpolation<Type>::New
-            (
-                "cell",
-                vField
-            );
-        }
-        values = surface.sample(interpolatorPtr());
+        values = surface.sample(vField);
     }
 
     return values;

@@ -113,8 +113,9 @@ void Foam::functionObjects::CurleAnalogy::calcDistances()
     vectorField ci(0);
     scalar ni = 0;
 
-    for (const label patchi : patchIDs_)
+    forAllConstIter(labelHashSet, patchSet_, iter)
     {
+        const label patchi = iter.key();
         ci.append(mesh.boundary()[patchi].Cf());
         ni += scalar(ci.size());
     }

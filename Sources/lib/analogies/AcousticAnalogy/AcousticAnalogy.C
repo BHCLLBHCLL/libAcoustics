@@ -3,6 +3,7 @@
 #include "volFields.H"
 #include "Time.H"
 #include "IFstream.H"
+#include "OSspecific.H"
 #include "addToRunTimeSelectionTable.H"
 
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //

@@ -186,11 +186,19 @@ int main(int argc, char *argv[])
 
     fileName outputDirectory = inputFileName.lessExt();    
 
-    fileName controlFile = "complexPressureData/" + outputDirectory + "/" + "Spectrum.dat";
+    const fileName complexPressureDir =
+        "complexPressureData/" + outputDirectory;
+
+    if (!isDir(complexPressureDir))
+    {
+        mkDir(complexPressureDir);
+    }
+
+    fileName controlFile = complexPressureDir + "/" + "Spectrum.dat";
 
     autoPtr<OFstream> controlFilePtr;
 
-    if (!bool(controlFilePtr))
+    if (!controlFilePtr.valid())
     {
         // Open new file at start up
         controlFilePtr.reset

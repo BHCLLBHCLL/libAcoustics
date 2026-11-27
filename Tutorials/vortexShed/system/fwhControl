@@ -35,7 +35,7 @@ Farassat1A-triSurface
         (
                 cylinder
                 {
-                     type               sampledTriSurfaceMesh;
+                     type               triSurfaceMesh;
                      surface            cylinderSurface.stl; //stl on cylinder patch
                      source             cells;
                      interpolate        false;

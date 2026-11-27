@@ -1,6 +1,6 @@
     word dictName("surfaceNoiseDict");
 
-    if (args.found("dict"))
+    if (args.optionFound("dict"))
     {
         dictName = args["dict"];
     }
@@ -23,7 +23,7 @@
     word outputFormat = dict.lookupOrDefault<word>("outputFormat", "gmsh");
 
     // output directory (similar with surface name)
-    fileName inputFileName = dict.get<word>("inputFileName");
+    fileName inputFileName(dict.lookup("inputFileName"));
 
     //interpolation scheme
     //word interpolationScheme = dict.lookup("interpolationScheme");

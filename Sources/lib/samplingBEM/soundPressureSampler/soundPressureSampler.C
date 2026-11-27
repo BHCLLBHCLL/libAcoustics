@@ -31,7 +31,6 @@ License
 #include "argList.H"
 
 //sampledSurfaces stuff
-#include "meshedSurfRef.H"
 #include "IOmanip.H"
 #include "volPointInterpolation.H"
 #include "PatchTools.H"
@@ -80,28 +79,26 @@ void Foam::soundPressureSampler::writeGeometry()
 
             if (Pstream::master() && mergeList_[surfI].points.size())
             {
-                formatter_->open
+                formatter_->write
                 (
+                    outputDir,
+                    s.name(),
                     mergeList_[surfI].points,
-                    mergeList_[surfI].faces,
-                    outputDir+"/"+s.name(),
-                    false
+                    mergeList_[surfI].faces
                 );
-                formatter_->write();
             }
         }
         else if (s.points().size())
         {
             Info << s.points().size() << nl;
 
-            formatter_->open
+            formatter_->write
             (
+                outputDir,
+                s.name(),
                 s.points(),
-                s.faces(),
-                outputDir+"/"+s.name(),
-                false
+                s.faces()
             );
-            formatter_->write();
         }
         else
         {
@@ -121,7 +118,7 @@ Foam::soundPressureSampler::soundPressureSampler
     const dictionary& dict
 )
 :
-    functionObject(name),
+    functionObject(name, t),
     mesh_
     (
 	refCast<const fvMesh>
@@ -160,7 +157,7 @@ Foam::soundPressureSampler::soundPressureSampler
     const bool loadFromFiles
 )
 :
-    functionObject(name),
+    functionObject(name, obr.time()),
     mesh_(refCast<const fvMesh>(obr)),
     loadFromFiles_(false),
     name_(name),
@@ -321,7 +318,7 @@ void Foam::soundPressureSampler::makeFile()
                 Info << "File " << pFileName << " is already exists" << nl;
             }
 
-            if (!bool(soundPressureSamplerFilePtr_[surfI]))
+            if (!soundPressureSamplerFilePtr_[surfI].valid())
             {
                 // Open new file at start up
                 Info << pFileName << nl;
@@ -347,21 +344,25 @@ bool Foam::soundPressureSampler::execute()
 
 bool Foam::soundPressureSampler::expire()
 {
+    // OpenFOAM-14 sampled surfaces have no expire(); movePoints() clears the
+    // cached geometry and marks the surface as needing an update.
     bool justExpired = false;
-    
+
     forAll(controlSurfaces_, surfI)
     {
-        if (controlSurfaces_.operator[](surfI).expire())
+        if (!controlSurfaces_[surfI].needsUpdate())
         {
+            controlSurfaces_[surfI].movePoints();
             justExpired = true;
         }
+
         //Clear merge information
         if (Pstream::parRun())
         {
             mergeList_[surfI].clear();
         }
     }
-    
+
     // true if any surfaces just expired
     return justExpired;
 }
@@ -452,11 +453,6 @@ bool Foam::soundPressureSampler::update()
     
 //    return true;
 //}
-
-void Foam::soundPressureSampler::timeSet()
-{
-// Do nothing - only valid on write
-}
 
 bool Foam::soundPressureSampler::write()
 {

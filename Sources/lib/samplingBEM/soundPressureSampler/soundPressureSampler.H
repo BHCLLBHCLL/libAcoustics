@@ -55,7 +55,7 @@ SourceFiles
 #include "pointFieldFwd.H"
 
 #include "polyMesh.H"
-#include "mapPolyMesh.H"
+#include "polyTopoChangeMap.H"
 
 #include "volFields.H"
 
@@ -184,7 +184,7 @@ private:
         template<class Type>
         void sampleAndWrite
         (
-            const GeometricField<Type, fvPatchField, volMesh>& vField,
+            const VolField<Type>& vField,
             const label surfI,
             autoPtr <OFstream>& os,
             scalar cTime
@@ -245,8 +245,11 @@ public:
         //- Execute at the final time-loop, currently does nothing
         //virtual bool end();
 
-        //- Called when time was set at the end of the Time::operator++
-        virtual void timeSet();
+        //- Return the list of fields required
+        virtual wordList fields() const
+        {
+            return wordList::null();
+        }
 
         //- Write the soundPressureSampler
         virtual bool write();
@@ -263,11 +266,15 @@ public:
 
         virtual bool update();
 
-        //- Update for changes of mesh
-        virtual void updateMesh(const mapPolyMesh&)
+        //- Update topology using the given map
+        virtual void topoChange(const polyTopoChangeMap&)
         {};
 
-        //- Update for changes of mesh
+        //- Update from another mesh using the given map
+        virtual void mapMesh(const polyMeshMap&)
+        {};
+
+        //- Update for mesh point-motion
         virtual void movePoints(const polyMesh&)
         {};
 

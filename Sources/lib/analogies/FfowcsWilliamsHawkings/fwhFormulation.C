@@ -154,7 +154,7 @@ void Foam::functionObjects::fwhFormulation::updateNormals()
         // A centroid is not used here: a closed but non-convex wall group has
         // no single interior point, and the unweighted face-centre average
         // can lie on the fluid side, which reverses most of the faces.
-        if (isA<sampledPatch>(surf))
+        if (isA<sampledSurfaces::patch>(surf))
         {
             forAll(Cf, iFace)
             {

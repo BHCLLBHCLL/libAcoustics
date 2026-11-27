@@ -1,4 +1,4 @@
-        functionObjectLibs ("libAcoustics.so");
+        libs ("libAcoustics.so");
         
         log             true;
         

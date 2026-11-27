@@ -56,6 +56,13 @@ Foam::functionObjects::GTFormulation::~GTFormulation()
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 void Foam::functionObjects::GTFormulation::initialize()
 {
+    const bool adjust =
+        fwh_.obr_.time().controlDict().lookupOrDefault<Switch>
+        (
+            "adjustTimeStep",
+            false
+        );
+
     intFdS_.resize(fwh_.observers_.size());
     intDotQdS_.resize(fwh_.observers_.size());
 
@@ -69,9 +76,9 @@ void Foam::functionObjects::GTFormulation::initialize()
 
         forAll(L_[iObs], iSurf)
         {
-            L_[iObs][iSurf].setTimeStepVariable(fwh_.obr_.time().isAdjustTimeStep());
+            L_[iObs][iSurf].setTimeStepVariable(adjust);
             L_[iObs][iSurf].resize(fwh_.controlSurfaces_[iSurf].Cf().size());
-            Q_[iObs][iSurf].setTimeStepVariable(fwh_.obr_.time().isAdjustTimeStep());
+            Q_[iObs][iSurf].setTimeStepVariable(adjust);
             Q_[iObs][iSurf].resize(fwh_.controlSurfaces_[iSurf].Cf().size());
         }
     }

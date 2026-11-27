@@ -1,1 +1,7 @@
 .vscode
+
+# wmake build products
+**/lnInclude/
+**/Make/linux64*/
+*.o
+*.dep

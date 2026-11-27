@@ -462,16 +462,17 @@ Foam::tmp<Foam::vectorField> Foam::functionObjects::FfowcsWilliamsHawkings::surf
     volVectorField Ufwh("Ufwh", U*0.0);
     forAll(controlSurfaces_, iSurf)
     {
-        if (isA<sampledPatch>(controlSurfaces_[iSurf]))
+        if (isA<sampledSurfaces::patch>(controlSurfaces_[iSurf]))
         {
             //Write data directly to Ufwh
-            const sampledPatch& pSurf = refCast<const sampledPatch>(controlSurfaces_[iSurf]);
+            const sampledSurfaces::patch& pSurf =
+                refCast<const sampledSurfaces::patch>(controlSurfaces_[iSurf]);
 
-            sampledPatchAccess * spa = new sampledPatchAccess(pSurf);
+            sampledPatchAccess spa(pSurf);
 
-            labelList pIds  = spa->aPatchIDs();
-            labelList pAddr = spa->aPatchFaceLabels();
-            labelList pStart= spa->aPatchStart();
+            labelList pIds  = spa.aPatchIDs();
+            labelList pAddr = spa.aPatchFaceLabels();
+            labelList pStart= spa.aPatchStart();
             const vectorField& vp = vS_[iSurf];
 
             label patchId = -1;
@@ -535,11 +536,16 @@ Foam::tmp<Foam::scalarField> Foam::functionObjects::FfowcsWilliamsHawkings::surf
 
 bool Foam::functionObjects::FfowcsWilliamsHawkings::expire()
 {
+    // OpenFOAM-14 sampled surfaces have no expire(); movePoints() clears the
+    // cached geometry and marks the surface as needing an update, which is the
+    // equivalent operation.
     bool justExpired = false;
+
     forAll(controlSurfaces_, surfI)
     {
-        if (controlSurfaces_.operator[](surfI).expire())
+        if (!controlSurfaces_[surfI].needsUpdate())
         {
+            controlSurfaces_[surfI].movePoints();
             justExpired = true;
         }
 

@@ -1,8 +1,8 @@
 /*---------------------------------------------------------------------------*\
   =========                 |
   \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
-   \\    /   O peration     |
-    \\  /    A nd           | Copyright (C) 2011 OpenFOAM Foundation
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Copyright (C) 2011-2026 OpenFOAM Foundation
      \\/     M anipulation  |
 -------------------------------------------------------------------------------
 License
@@ -22,10 +22,10 @@ License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
 Class
-    Foam::gmshSurfaceWriter
+    Foam::surfaceWriters::gmshSurfaceWriter
 
 Description
-    A surfaceWriter for gmsh legacy format.
+    A surfaceWriter for the gmsh legacy (v2.2) format.
 
 SourceFiles
     gmshSurfaceWriter.C
@@ -55,7 +55,7 @@ class gmshSurfaceWriter
     // Private Member Functions
 
         static void writeGeometry(Ostream&, const pointField&, const faceList&);
-        
+
         static void writeData(Ostream& os, const Field<label>&);
         static void writeData(Ostream& os, const Field<scalar>&);
         static void writeData(Ostream& os, const Field<vector>&);
@@ -63,13 +63,6 @@ class gmshSurfaceWriter
         static void writeData(Ostream& os, const Field<symmTensor>&);
         static void writeData(Ostream& os, const Field<tensor>&);
 
-        //- Templated write operation
-        template<class Type>
-        fileName writeTemplate
-        (
-            const word& fieldName,
-            const Field<Type>& values
-        ) const;
 
 public:
 
@@ -79,28 +72,30 @@ public:
 
     // Constructors
 
-        //- Construct null
-        gmshSurfaceWriter();
-        
-        //- Construct from dictionary
-        gmshSurfaceWriter(const dictionary& );
+        //- Inherit constructors
+        using surfaceWriter::surfaceWriter;
 
 
-        //- Destructor
-        virtual ~gmshSurfaceWriter();
+    //- Destructor
+    virtual ~gmshSurfaceWriter();
 
 
     // Member Functions
-        
-        //- Write surface geometry to file.
-        virtual fileName write(); // override
-                
-        declareSurfaceWriterWriteMethod(label);
-        declareSurfaceWriterWriteMethod(scalar);
-        declareSurfaceWriterWriteMethod(vector);
-        declareSurfaceWriterWriteMethod(sphericalTensor);
-        declareSurfaceWriterWriteMethod(symmTensor);
-        declareSurfaceWriterWriteMethod(tensor);
+
+        //- Write fields for a single surface to file.
+        virtual void write
+        (
+            const fileName& outputDir,      // <case>/surface/TIME
+            const fileName& surfaceName,    // name of surface
+            const pointField& points,
+            const faceList& faces,
+            const wordList& fieldNames,     // names of fields
+            const bool writePointValues
+            #define FieldTypeValuesConstArg(Type, nullArg) \
+                , const UPtrList<const Field<Type>>& field##Type##Values
+            FOR_ALL_FIELD_TYPES(FieldTypeValuesConstArg)
+            #undef FieldTypeValuesConstArg
+        ) const;
 };
 
 

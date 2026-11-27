@@ -1,8 +1,8 @@
 /*---------------------------------------------------------------------------*\
   =========                 |
   \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
-   \\    /   O peration     |
-    \\  /    A nd           | Copyright (C) 2011-2012 OpenFOAM Foundation
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Copyright (C) 2011-2026 OpenFOAM Foundation
      \\/     M anipulation  |
 -------------------------------------------------------------------------------
 License
@@ -27,8 +27,6 @@ License
 
 #include "OFstream.H"
 #include "OSspecific.H"
-
-#include "surfaceWriterMethods.H"
 #include "addToRunTimeSelectionTable.H"
 
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
@@ -37,11 +35,9 @@ namespace Foam
 {
 namespace surfaceWriters
 {
-//    makeSurfaceWriterType(gmshSurfaceWriter);
-
-    defineTypeName(gmshSurfaceWriter);
+    defineTypeNameAndDebug(gmshSurfaceWriter, 0);
     addToRunTimeSelectionTable(surfaceWriter, gmshSurfaceWriter, word);
-    addToRunTimeSelectionTable(surfaceWriter, gmshSurfaceWriter, wordDict);
+    addToRunTimeSelectionTable(surfaceWriter, gmshSurfaceWriter, dict);
 }
 }
 
@@ -62,7 +58,7 @@ void Foam::surfaceWriters::gmshSurfaceWriter::writeGeometry
         << "$EndMeshFormat" << nl;
 
     // Write vertex coords
-    os  
+    os
         << "$Nodes " << nl
         << points.size() << nl;
     forAll(points, pointI)
@@ -83,7 +79,7 @@ void Foam::surfaceWriters::gmshSurfaceWriter::writeGeometry
         nNodes += faces[faceI].size();
     }
 
-    os  
+    os
         << "$Elements" << nl
         << faces.size() << nl;
 
@@ -103,24 +99,26 @@ void Foam::surfaceWriters::gmshSurfaceWriter::writeGeometry
     os  << "$EndElements" << nl;
 }
 
+
 void Foam::surfaceWriters::gmshSurfaceWriter::writeData
 (
     Ostream& os,
     const Field<scalar>& values
 )
 {
-    os  
+    os
         << "1" << nl            // how many field components
         << values.size() << nl // number of entities (nodes or elements)
         << "0" << nl;
 
     forAll(values, elemI)
     {
-        os  << elemI + 1 << ' ' 
-            << float(values[elemI]) 
+        os  << elemI + 1 << ' '
+            << float(values[elemI])
             << nl;
     }
 }
+
 
 void Foam::surfaceWriters::gmshSurfaceWriter::writeData
 (
@@ -128,18 +126,19 @@ void Foam::surfaceWriters::gmshSurfaceWriter::writeData
     const Field<label>& values
 )
 {
-    os  
+    os
         << "1" << nl            // how many field components
         << values.size() << nl // number of entities (nodes or elements)
         << "0" << nl;
 
     forAll(values, elemI)
     {
-        os  << elemI + 1 << ' ' 
-            << label(values[elemI]) 
+        os  << elemI + 1 << ' '
+            << label(values[elemI])
             << nl;
     }
 }
+
 
 void Foam::surfaceWriters::gmshSurfaceWriter::writeData
 (
@@ -147,7 +146,7 @@ void Foam::surfaceWriters::gmshSurfaceWriter::writeData
     const Field<vector>& values
 )
 {
-    os  
+    os
         << "3" << nl            // how many field components
         << values.size() << nl // number of entities (nodes or elements)
         << "0" << nl;
@@ -168,7 +167,7 @@ void Foam::surfaceWriters::gmshSurfaceWriter::writeData
     const Field<sphericalTensor>& values
 )
 {
-    os  
+    os
         << "1" << nl            // how many field components
         << values.size() << nl // number of entities (nodes or elements)
         << "0" << nl;
@@ -177,7 +176,7 @@ void Foam::surfaceWriters::gmshSurfaceWriter::writeData
     {
         const sphericalTensor& v = values[elemI];
         os  << elemI + 1 << ' '
-            << float(v[0]) 
+            << float(v[0])
             << nl;
     }
 }
@@ -189,11 +188,11 @@ void Foam::surfaceWriters::gmshSurfaceWriter::writeData
     const Field<symmTensor>& values
 )
 {
-    os  
+    os
         << "6" << nl            // how many field components
         << values.size() << nl // number of entities (nodes or elements)
         << "0" << nl;
-   
+
     forAll(values, elemI)
     {
         const symmTensor& v = values[elemI];
@@ -206,14 +205,13 @@ void Foam::surfaceWriters::gmshSurfaceWriter::writeData
 }
 
 
-
 void Foam::surfaceWriters::gmshSurfaceWriter::writeData
 (
     Ostream& os,
     const Field<tensor>& values
 )
 {
-    os  
+    os
         << "9" << nl            // how many field components
         << values.size() << nl // number of entities (nodes or elements)
         << "0" << nl;
@@ -232,85 +230,6 @@ void Foam::surfaceWriters::gmshSurfaceWriter::writeData
 }
 
 
-template<class Type>
-Foam::fileName Foam::surfaceWriters::gmshSurfaceWriter::writeTemplate
-(
-    const word& fieldName,
-    const Field<Type>& values
-) const
-{
-    const fileName outputDir   = this->outputPath_;
-    const fileName surfaceName = this->outputPath_.name();
-    const meshedSurf& surf     = this->surf_;
-    const bool isNodeValues    = this->isPointData();
-    
-    if (!isDir(outputDir))
-    {
-        mkDir(outputDir);
-    }
-
-    OFstream os(outputDir/fieldName + '_' + surfaceName + ".msh");
-
-    if (verbose())
-    {
-        Info<< "Writing field " << fieldName << " to " << os.name() << endl;
-    }
-
-    // Write geometry
-    writeGeometry(os, surf.points(), surf.faces());
-
-
-    // start writing data
-    if (isNodeValues)
-    {
-        os  << "$NodeData" << nl;
-    }
-    else
-    {
-        os  << "$ElementData" << nl;
-    }
-
-    //string tags
-    os  << "1" << nl;   // how much
-    isNodeValues ? os << "node_data" << nl : os << "element_data" << nl; //name of data
-
-    //real tags
-    os  << "1" << nl    // how much
-        << "0" << nl;    // should be output time
-        
-    //integer tags
-    os  << "4" << nl    // how much
-        << "0" << nl;    // time step index
-
-    // Write data
-    writeData(os, values);
-
-    // end writing data
-    if (isNodeValues)
-    {
-        os  << "$EndNodeData" << nl;
-    }
-    else
-    {
-        os  << "$EndElementData" << nl;
-    }
-
-    return os.name();
-}
-
-// * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
-
-Foam::surfaceWriters::gmshSurfaceWriter::gmshSurfaceWriter()
-:
-    surfaceWriter()
-{}
-
-Foam::surfaceWriters::gmshSurfaceWriter::gmshSurfaceWriter(const dictionary& dict)
-:
-    surfaceWriter(dict)
-{}
-
-
 // * * * * * * * * * * * * * * * * Destructor  * * * * * * * * * * * * * * * //
 
 Foam::surfaceWriters::gmshSurfaceWriter::~gmshSurfaceWriter()
@@ -319,48 +238,66 @@ Foam::surfaceWriters::gmshSurfaceWriter::~gmshSurfaceWriter()
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
-Foam::fileName Foam::surfaceWriters::gmshSurfaceWriter::write()
+void Foam::surfaceWriters::gmshSurfaceWriter::write
+(
+    const fileName& outputDir,
+    const fileName& surfaceName,
+    const pointField& points,
+    const faceList& faces,
+    const wordList& fieldNames,
+    const bool writePointValues
+    #define FieldTypeValuesConstArg(Type, nullArg) \
+        , const UPtrList<const Field<Type>>& field##Type##Values
+    FOR_ALL_FIELD_TYPES(FieldTypeValuesConstArg)
+    #undef FieldTypeValuesConstArg
+) const
 {
-    Info << "Checking surface" << endl;
-    checkOpen();
-    
-    fileName outputDir = outputPath_;
-    fileName outputFile= outputPath_.path() / timeName() / outputPath_.name();
-    outputFile.ext("msh");
-    
     if (!isDir(outputDir))
     {
         mkDir(outputDir);
     }
 
-    const meshedSurf& surf = surface();
-
-    if (Pstream::master() || !parallel_)
+    // Geometry-only file, kept at the location used before the port
+    // (<outputDir>/<surfaceName>.msh)
     {
-        if (!isDir(outputFile.path()))
-        {
-            mkDir(outputFile.path());
-        }
-        
-        OFstream os
-        (
-            outputFile
-        );
-
-        if (verbose())
-        {
-            Info<< "Writing geometry to " << os.name() << endl;
-        }
-
-        writeGeometry(os, surf.points(), surf.faces());
+        OFstream os(outputDir/surfaceName + ".msh");
+        writeGeometry(os, points, faces);
     }
-    
-    wroteGeom_ = true;
-    return outputFile;
-}
 
-// create write methods
-defineSurfaceWriterWriteFields(Foam::surfaceWriters::gmshSurfaceWriter);
+    // One file per field: <outputDir>/<fieldName>_<surfaceName>.msh
+    forAll(fieldNames, fieldi)
+    {
+        #define WriteTypeValues(Type, nullArg)                                 \
+            if (field##Type##Values.set(fieldi))                               \
+            {                                                                  \
+                OFstream os                                                    \
+                (                                                              \
+                    outputDir/fieldNames[fieldi] + "_" + surfaceName + ".msh"  \
+                );                                                             \
+                                                                               \
+                writeGeometry(os, points, faces);                              \
+                                                                               \
+                os  << (writePointValues ? "$NodeData" : "$ElementData")       \
+                    << nl;                                                     \
+                                                                               \
+                os  << "1" << nl                                               \
+                    << "node_data" << nl;                                      \
+                                                                               \
+                os  << "1" << nl                                               \
+                    << "0" << nl;                                              \
+                                                                               \
+                os  << "4" << nl                                               \
+                    << "0" << nl;                                              \
+                                                                               \
+                writeData(os, field##Type##Values[fieldi]);                    \
+                                                                               \
+                os  << (writePointValues ? "$EndNodeData" : "$EndElementData")\
+                    << nl;                                                     \
+            }
+        FOR_ALL_FIELD_TYPES(WriteTypeValues);
+        #undef WriteTypeValues
+    }
+}
 
 
 // ************************************************************************* //

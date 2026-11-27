@@ -165,14 +165,14 @@ private:
 
 protected:
 
-        class sampledPatchAccess : public sampledPatch
+        class sampledPatchAccess : public sampledSurfaces::patch
         {
         public:
 
             //-
-            sampledPatchAccess(const sampledPatch& sp)
+            sampledPatchAccess(const sampledSurfaces::patch& sp)
             :
-                sampledPatch
+                sampledSurfaces::patch
                 (
                     sp
                 )
@@ -186,7 +186,7 @@ protected:
             //-
             const labelList& aPatchIDs() const
             {
-                return patchIDs();
+                return patchIndices();
             };
 
             //-
@@ -220,7 +220,7 @@ protected:
         template<class Type>
         tmp<Field<Type> > sampleOrInterpolate
         (
-            const GeometricField<Type, fvPatchField, volMesh>&,
+            const VolField<Type>&,
             const sampledSurface& surface
         ) const;
 

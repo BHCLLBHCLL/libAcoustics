@@ -38,7 +38,7 @@ sphereMonopole1AFarassat-triSurface
     (
         sphere
         {
-            type               sampledTriSurfaceMesh;
+            type               triSurfaceMesh;
             surface            sphere_r0.24.stl;
             source             cells;
             interpolate        false;

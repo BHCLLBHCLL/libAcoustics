@@ -59,7 +59,12 @@ void Foam::functionObjects::Farassat1AFormulation::initialize()
 {
     const label nObs = fwh_.observers_.size();
     const label nSurf = fwh_.controlSurfaces_.size();
-    const bool adjust = fwh_.obr_.time().isAdjustTimeStep();
+    const bool adjust =
+        fwh_.obr_.time().controlDict().lookupOrDefault<Switch>
+        (
+            "adjustTimeStep",
+            false
+        );
 
     Un_.resize(nSurf);
     L_.resize(nSurf);
@@ -132,7 +137,12 @@ void Foam::functionObjects::Farassat1AFormulation::ensureSurfaceStorage
         return;
     }
 
-    const bool adjust = fwh_.obr_.time().isAdjustTimeStep();
+    const bool adjust =
+        fwh_.obr_.time().controlDict().lookupOrDefault<Switch>
+        (
+            "adjustTimeStep",
+            false
+        );
 
     Un_[iSurf].setTimeStepVariable(adjust);
     Un_[iSurf].resize(nFaces);

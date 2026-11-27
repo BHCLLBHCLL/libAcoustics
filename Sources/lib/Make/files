@@ -3,7 +3,7 @@ SoundObserver/SoundObserver.C
 FoamFourierAnalysis/FoamFftwDriver.C
 mingwStdCompat.C
 
-/* Acoustic analogies */
+# Acoustic analogies
 analogies/AcousticAnalogy/AcousticAnalogy.C
 analogies/CurleAnalogy/CurleAnalogy.C
 analogies/FfowcsWilliamsHawkings/fwhFormulation.C
@@ -11,8 +11,9 @@ analogies/FfowcsWilliamsHawkings/Farassat1AFormulation.C
 analogies/FfowcsWilliamsHawkings/GTFormulation.C
 analogies/FfowcsWilliamsHawkings/FfowcsWilliamsHawkings.C
 
-/* Coupling with BEM and FFT */
+# Coupling with BEM and FFT
 
+samplingBEM/sampledSurface/compat/sampledTriSurfaceMeshCompat.C
 samplingBEM/sampledSurface/writers/gmsh/gmshSurfaceWriter.C
 samplingBEM/soundPressureSampler/soundPressureSampler.C
 

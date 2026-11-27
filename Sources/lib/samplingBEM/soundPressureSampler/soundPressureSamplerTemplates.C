@@ -34,7 +34,7 @@ License
 template<class Type>
 void Foam::soundPressureSampler::sampleAndWrite
 (
-    const GeometricField<Type, fvPatchField, volMesh>& vField,
+    const VolField<Type>& vField,
     const label surfI,
     autoPtr <OFstream>& os,
     scalar cTime
@@ -49,7 +49,7 @@ void Foam::soundPressureSampler::sampleAndWrite
 
     if (surface.interpolate())
     {
-        if (!bool(interpolatorPtr))
+        if (!interpolatorPtr.valid())
         {
             interpolatorPtr = interpolation<Type>::New
             (
@@ -61,15 +61,7 @@ void Foam::soundPressureSampler::sampleAndWrite
     }
     else
     {
-        if (!bool(interpolatorPtr))
-        {
-            interpolatorPtr = interpolation<Type>::New
-            (
-                "cell",
-                vField
-            );
-        }
-        values = surface.sample(interpolatorPtr());
+        values = surface.sample(vField);
     }
     
     writeSurface(values, surfI, os, cTime);
