@@ -174,6 +174,8 @@ source /home/ubuntu/OpenFOAM-14/etc/config.sh
 
 `decomposePar` 成 2 个子域后 `mpirun -np 2 foamRun -parallel` 正常；
 `acousticData` 由 master 写出，结果与串行相差约 4e-5（分解带来的流场差异）。
+采样器在 2 进程下也正常：`pressureData` 文件为 161 列（时间 + 160 个 patch
+面），几何由 master 合并后写出。
 
 ### 4.4 BEM 采样与 surfaceNoise
 
