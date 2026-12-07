@@ -16,6 +16,8 @@ The library is available for next OpenFOAM versions:
 
 * OpenFOAM+ v.1912 is in the digitef-dev-1912 branch of the repository
 
+Hardware notes for the in-situ FWH run are separate chapters and do not revise each other: [docs/performance-fwh-2026-12-07.md](docs/performance-fwh-2026-12-07.md) (FWH cost) and [docs/performance-hw-2026-12-08.md](docs/performance-hw-2026-12-08.md) (2026-12-08 host utilisation; also `libAcoustics_analysis.md` §18).
+
 When using this library in your research, please cite next articles:
 
 DOI: 10.1016/j.procs.2015.11.018 

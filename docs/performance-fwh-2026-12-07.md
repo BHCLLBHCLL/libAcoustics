@@ -4,6 +4,10 @@
 > 主机：2 × AMD EPYC 7R32（96 核，SMT 关闭），2 NUMA node，123 GB
 > 方法：运行中只读日志时间戳 + /proc 采样，未中断作业
 > 关联：libPCWE 仓库 `docs/performance-2026-12-07.md`（完整硬件/求解器剖析）
+>
+> 同日稍后的另一次整机采样写成独立章节，不修改本文，也不更新本文的 0.3 s/步：
+> [performance-hw-2026-12-08.md](performance-hw-2026-12-08.md)
+> （`libAcoustics_analysis.md` §18）。
 
 ---
 
