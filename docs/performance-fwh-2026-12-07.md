@@ -96,6 +96,9 @@ python3 /path/to/libPCWE/tools/hwprobe/rank_cpu.py 40
 输出中各阶段与 FWH 块的对应关系见该脚本的解析规则；FWH 块在
 `ExecutionTime` 行之后、下一 `Courant Number` 行之前。
 
+配套的算例级候选配置（`fvSolution.opt`、`Allrun.pinned`）复制在
+[`../config/`](../config/README.md)，仅作参考；FWH 侧配置本次未改。
+
 ---
 
 *绝对时间来自 48 rank、9 M cells、Δt=6.944e-6 的在线耦合运行；不同网格/进程数
